@@ -399,24 +399,27 @@ def test_BoxAnnotation_accepts_datetime() -> None:
 @pytest.mark.parametrize("borders", [
     "all",
     "none",
-    "x",
-    "y",
     "left",
     "right",
     "top",
     "bottom",
-    {"left": True, "right": True},
-    {"left": True, "top": True, "right": False, "bottom": False},
+    ["left", "right"],
+    ("top", "bottom"),
+    {"left", "top"},
+    [],
+    set(),
 ])
 def test_BoxAnnotation_borders_valid(borders: BordersType) -> None:
     box = BoxAnnotation(borders=borders)
     assert box.borders == borders
 
 @pytest.mark.parametrize("borders", [
+    "x",
+    "y",
     "both",
     "invalid",
-    {"center": True},
-    {"left": "yes"},
+    ["left", "center"],
+    {"left": True},
     123,
 ])
 def test_BoxAnnotation_borders_invalid(borders: object) -> None:

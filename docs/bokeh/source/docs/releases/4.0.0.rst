@@ -9,8 +9,8 @@ New features
 ------------
 
 * Added ``borders`` property to :class:`~bokeh.models.BoxAnnotation` to control
-  which edges have borders drawn (e.g. ``"all"``, ``"none"``, ``"x"``, ``"y"``,
-  a single edge name, or a mapping of edges to booleans). Updated
+  which edges have borders drawn (e.g. ``"all"``, ``"none"``, a single edge
+  name, or a sequence/set of edge names such as ``["left", "right"]``). Updated
   :class:`~bokeh.models.BoxZoomTool`, :class:`~bokeh.models.BoxSelectTool`, and
   :class:`~bokeh.models.RangeTool` to omit unnecessary frame-aligned borders
   and pin full-span dimensions to frame nodes when operating in 1D

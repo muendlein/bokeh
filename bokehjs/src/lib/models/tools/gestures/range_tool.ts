@@ -14,6 +14,7 @@ import {assert, unreachable} from "core/util/assert"
 import {isNumber} from "core/util/types"
 import {tool_icon_range} from "styles/icons.css"
 import {Node} from "../../coordinates/node"
+import type {Borders} from "../../common/kinds"
 import type {CoordinateMapper, LRTB} from "core/util/bbox"
 import type {CoordinateUnits} from "core/enums"
 import type {Scale} from "../../scales/scale"
@@ -282,15 +283,15 @@ export class RangeTool extends GestureTool {
     this.update_constraints()
   }
 
-  protected _overlay_borders(): "all" | "x" | "y" | "none" {
+  protected _overlay_borders(): Borders {
     const has_x = this.x_range != null
     const has_y = this.y_range != null
     if (has_x && has_y) {
       return "all"
     } else if (has_x) {
-      return "x"
+      return ["left", "right"]
     } else if (has_y) {
-      return "y"
+      return ["top", "bottom"]
     } else {
       return "none"
     }

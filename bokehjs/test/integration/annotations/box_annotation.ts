@@ -446,13 +446,13 @@ describe("BoxAnnotation annotation", () => {
     const plots = [[
       plot("borders='all'", {borders: "all"}),
       plot("borders='none'", {borders: "none", border_radius: 15}),
-      plot("borders='x'", {borders: "x", left: 2, right: 4, top: Node.frame.top, bottom: Node.frame.bottom}),
-      plot("borders='y'", {borders: "y", left: Node.frame.left, right: Node.frame.right, bottom: 2, top: 4}),
+      plot("borders=['left', 'right']", {borders: ["left", "right"], left: 2, right: 4, top: Node.frame.top, bottom: Node.frame.bottom}),
+      plot("borders=['top', 'bottom']", {borders: ["top", "bottom"], left: Node.frame.left, right: Node.frame.right, bottom: 2, top: 4}),
     ], [
       plot("borders='left'", {borders: "left"}),
-      plot("left+top (rounded)", {borders: {left: true, top: true}, border_radius: 15}),
-      plot("left+top+right (rounded)", {borders: {left: true, top: true, right: true}, border_radius: 15}),
-      plot("borders='x' (inverted)", {borders: "x", left: 2, right: 4, top: Node.frame.top, bottom: Node.frame.bottom, inverted: true}),
+      plot("left+top (rounded)", {borders: ["left", "top"], border_radius: 15}),
+      plot("left+top+right (rounded)", {borders: ["left", "top", "right"], border_radius: 15}),
+      plot("left+right (inverted)", {borders: ["left", "right"], left: 2, right: 4, top: Node.frame.top, bottom: Node.frame.bottom, inverted: true}),
     ]]
 
     const gp = gridplot(plots, {toolbar_location: null})
@@ -468,7 +468,7 @@ describe("BoxAnnotation annotation", () => {
 
       const span_box = BoxAnnotation.create({
         left: 1, right: 4,
-        borders: "x",
+        borders: ["left", "right"],
         line_color: "red", line_alpha: 1.0, line_width: 3, line_dash: [4, 4],
         fill_color: "blue", fill_alpha: 0.25,
       })
@@ -476,7 +476,7 @@ describe("BoxAnnotation annotation", () => {
 
       const corner_box = BoxAnnotation.create({
         left: 5.5, right: 9, bottom: 2, top: 8,
-        borders: {left: true, top: true},
+        borders: ["left", "top"],
         border_radius: 15,
         line_color: "green", line_alpha: 1.0, line_width: 3,
         fill_color: "orange", fill_alpha: 0.4,

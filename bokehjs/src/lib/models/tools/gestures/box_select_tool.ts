@@ -3,7 +3,8 @@ import {BoxAnnotation} from "../../annotations/box_annotation"
 import {Coordinate} from "../../coordinates/coordinate"
 import {Node} from "../../coordinates/node"
 import type {Scale} from "../../scales/scale"
-import type {IconLike} from "../../common/kinds"
+import type {Borders, IconLike} from "../../common/kinds"
+import type * as Box from "../../common/box_kinds"
 import type {FactorLike} from "../../ranges/factor_range"
 import type * as p from "core/properties"
 import type {SelectionMode, CoordinateUnits} from "core/enums"
@@ -275,11 +276,11 @@ export class BoxSelectTool extends RegionSelectTool {
   }
 
   update_overlay(): void {
-    const [resizable, movable, borders] = (() => {
+    const [resizable, movable, borders]: [Box.Resizable, Box.Movable, Borders] = (() => {
       switch (this.dimensions) {
-        case "width":  return ["x", "x", "x"] as const
-        case "height": return ["y", "y", "y"] as const
-        case "both":   return ["all", "both", "all"] as const
+        case "width":  return ["x", "x", ["left", "right"]]
+        case "height": return ["y", "y", ["top", "bottom"]]
+        case "both":   return ["all", "both", "all"]
       }
     })()
 

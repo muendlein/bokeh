@@ -162,7 +162,7 @@ describe("BoxZoomTool", () => {
       expect([left, right]).to.be.equal([200, 400])
       expect(top).to.be.structurally.equal(Node.frame.top)
       expect(bottom).to.be.structurally.equal(Node.frame.bottom)
-      expect(borders).to.be.equal("x")
+      expect(borders).to.be.equal(["left", "right"])
     })
 
     it("should show correct zoom overlay with height dimensions", async () => {
@@ -181,7 +181,7 @@ describe("BoxZoomTool", () => {
       expect(left).to.be.structurally.equal(Node.frame.left)
       expect(right).to.be.structurally.equal(Node.frame.right)
       expect([top, bottom]).to.be.equal([100, 500])
-      expect(borders).to.be.equal("y")
+      expect(borders).to.be.equal(["top", "bottom"])
     })
 
     it("should update overlay borders dynamically with auto dimensions", async () => {
@@ -194,10 +194,10 @@ describe("BoxZoomTool", () => {
       box_zoom_view._pan_start({type: "pan" as const, sx: 200, sy: 200, dx: 0, dy: 0, modifiers: mods, native: new PointerEvent("pointermove")})
 
       box_zoom_view._pan({type: "pan" as const, sx: 300, sy: 205, dx: 100, dy: 5, modifiers: mods, native: new PointerEvent("pointermove")})
-      expect(box_zoom_view.model.overlay.borders).to.be.equal("x")
+      expect(box_zoom_view.model.overlay.borders).to.be.equal(["left", "right"])
 
       box_zoom_view._pan({type: "pan" as const, sx: 205, sy: 300, dx: 5, dy: 100, modifiers: mods, native: new PointerEvent("pointermove")})
-      expect(box_zoom_view.model.overlay.borders).to.be.equal("y")
+      expect(box_zoom_view.model.overlay.borders).to.be.equal(["top", "bottom"])
 
       box_zoom_view._pan({type: "pan" as const, sx: 300, sy: 300, dx: 100, dy: 100, modifiers: mods, native: new PointerEvent("pointermove")})
       expect(box_zoom_view.model.overlay.borders).to.be.equal("all")

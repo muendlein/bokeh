@@ -254,9 +254,8 @@ class BoxAnnotation(Annotation, AreaVisuals):
     borders = Borders(default="all", help="""
     Controls which edges of the box have borders drawn.
 
-    Accepts ``"all"``, ``"none"``, ``"x"`` (left and right), ``"y"`` (top and
-    bottom), a single edge name (``"left"``, ``"right"``, ``"top"``,
-    ``"bottom"``), or a mapping of edge names to booleans.
+    Accepts ``"all"``, ``"none"``, a single edge name (``"left"``, ``"right"``,
+    ``"top"``, ``"bottom"``), or a sequence/set of edge names.
     """)
 
     editable = Bool(default=False, help="""

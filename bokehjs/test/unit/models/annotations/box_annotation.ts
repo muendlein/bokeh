@@ -272,23 +272,26 @@ describe("BoxAnnotation", () => {
   })
 
   describe("borders", () => {
-    it("should resolve shorthand and struct values", async () => {
+    it("should resolve shorthand, list, and set values", async () => {
       const box = BoxAnnotation.create({left: 0.2, right: 0.8, bottom: 0.2, top: 0.8})
       const plot_view = await mkplot(box)
       const box_view = plot_view.owner.get_one(box)
 
       expect(box_view.borders).to.be.equal({left: true, right: true, top: true, bottom: true})
 
-      box.borders = "x"
+      box.borders = ["left", "right"]
       expect(box_view.borders).to.be.equal({left: true, right: true, top: false, bottom: false})
 
-      box.borders = "y"
+      box.borders = ["top", "bottom"]
       expect(box_view.borders).to.be.equal({left: false, right: false, top: true, bottom: true})
 
       box.borders = "none"
       expect(box_view.borders).to.be.equal({left: false, right: false, top: false, bottom: false})
 
-      box.borders = {left: true, top: true}
+      box.borders = "left"
+      expect(box_view.borders).to.be.equal({left: true, right: false, top: false, bottom: false})
+
+      box.borders = new Set(["left", "top"])
       expect(box_view.borders).to.be.equal({left: true, right: false, top: true, bottom: false})
     })
   })

@@ -35,12 +35,12 @@ describe("BoxSelectTool", () => {
     expect(both.overlay.movable).to.be.equal("both")
 
     const width = BoxSelectTool.create({dimensions: "width"})
-    expect(width.overlay.borders).to.be.equal("x")
+    expect(width.overlay.borders).to.be.equal(["left", "right"])
     expect(width.overlay.resizable).to.be.equal("x")
     expect(width.overlay.movable).to.be.equal("x")
 
     const height = BoxSelectTool.create({dimensions: "height"})
-    expect(height.overlay.borders).to.be.equal("y")
+    expect(height.overlay.borders).to.be.equal(["top", "bottom"])
     expect(height.overlay.resizable).to.be.equal("y")
     expect(height.overlay.movable).to.be.equal("y")
   })
@@ -50,12 +50,12 @@ describe("BoxSelectTool", () => {
     await mkplot(tool)
 
     tool.dimensions = "width"
-    expect(tool.overlay.borders).to.be.equal("x")
+    expect(tool.overlay.borders).to.be.equal(["left", "right"])
     expect(tool.overlay.resizable).to.be.equal("x")
     expect(tool.overlay.movable).to.be.equal("x")
 
     tool.dimensions = "height"
-    expect(tool.overlay.borders).to.be.equal("y")
+    expect(tool.overlay.borders).to.be.equal(["top", "bottom"])
     expect(tool.overlay.resizable).to.be.equal("y")
     expect(tool.overlay.movable).to.be.equal("y")
   })
@@ -66,7 +66,7 @@ describe("BoxSelectTool", () => {
     const ac = actions(plot_view, {units: "data"})
 
     await ac.pan(xy(0.2, 0.5), xy(0.6, 0.5))
-    expect(tool.overlay.borders).to.be.equal("x")
+    expect(tool.overlay.borders).to.be.equal(["left", "right"])
     expect(tool.overlay.top).to.be.structurally.equal(Node.frame.top)
     expect(tool.overlay.bottom).to.be.structurally.equal(Node.frame.bottom)
     expect(source.selected.indices).to.be.equal([1, 2])
@@ -84,7 +84,7 @@ describe("BoxSelectTool", () => {
     const ac = actions(plot_view, {units: "data"})
 
     await ac.pan(xy(0.5, 0.2), xy(0.5, 0.6))
-    expect(tool.overlay.borders).to.be.equal("y")
+    expect(tool.overlay.borders).to.be.equal(["top", "bottom"])
     expect(tool.overlay.left).to.be.structurally.equal(Node.frame.left)
     expect(tool.overlay.right).to.be.structurally.equal(Node.frame.right)
     expect(source.selected.indices).to.be.equal([1, 2])

@@ -1,7 +1,6 @@
 import type {Kind, Constructor, Infer} from "core/kinds"
 import {
   Auto,
-  Bool,
   Enum,
   Int,
   List,
@@ -13,6 +12,7 @@ import {
   Percent,
   PrefixedStr,
   Ref,
+  Set,
   Str,
   Tuple,
 } from "core/kinds"
@@ -69,10 +69,13 @@ export const BorderRadius = (
 )
 export type BorderRadius = Infer<typeof BorderRadius>
 
+const Edge = Enum("left", "right", "top", "bottom")
+
 export const Borders = (
   Or(
-    Enum("none", "left", "right", "top", "bottom", "x", "y", "all"),
-    LRTB(Bool),
+    Enum("none", "all", "left", "right", "top", "bottom"),
+    List(Edge),
+    Set(Edge),
   )
 )
 export type Borders = Infer<typeof Borders>

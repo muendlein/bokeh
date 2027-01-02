@@ -9,7 +9,7 @@ import type {CartesianFrameView} from "../../canvas/cartesian_frame"
 import type {RangeState} from "../../plots/range_manager"
 import {MenuItem} from "../../ui/menus"
 import type {MenuItemLike} from "../../ui/menus"
-import type {IconLike} from "../../common/kinds"
+import type {Borders, IconLike} from "../../common/kinds"
 import type * as p from "core/properties"
 import type {PanEvent, KeyEvent, TapEvent} from "core/ui_events"
 import {Dimensions, BoxOrigin} from "core/enums"
@@ -159,10 +159,10 @@ export class BoxZoomToolView extends GestureToolView<XYPlotView> {
     const {nodes} = this.model
     const [left, right] = dims == "height" ? [nodes.left, nodes.right] : sxlim
     const [top, bottom] = dims == "width" ? [nodes.top, nodes.bottom] : sylim
-    const borders = (() => {
+    const borders: Borders = (() => {
       switch (dims) {
-        case "width":  return "x"
-        case "height": return "y"
+        case "width":  return ["left", "right"]
+        case "height": return ["top", "bottom"]
         case "both":   return "all"
       }
     })()

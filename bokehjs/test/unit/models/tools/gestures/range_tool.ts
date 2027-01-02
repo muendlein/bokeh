@@ -27,25 +27,25 @@ describe("range_tool module", () => {
         expect(rt1.overlay.editable).to.be.true
         expect(rt1.overlay.movable).to.be.equal("x")
         expect(rt1.overlay.resizable).to.be.equal("x")
-        expect(rt1.overlay.borders).to.be.equal("x")
+        expect(rt1.overlay.borders).to.be.equal(["left", "right"])
 
         const rt2 = RangeTool.create({x_range, x_interaction: false})
         expect(rt2.overlay.editable).to.be.true
         expect(rt2.overlay.movable).to.be.equal("none")
         expect(rt2.overlay.resizable).to.be.equal("none")
-        expect(rt2.overlay.borders).to.be.equal("x")
+        expect(rt2.overlay.borders).to.be.equal(["left", "right"])
 
         const rt3 = RangeTool.create({y_range})
         expect(rt3.overlay.editable).to.be.true
         expect(rt3.overlay.movable).to.be.equal("y")
         expect(rt3.overlay.resizable).to.be.equal("y")
-        expect(rt3.overlay.borders).to.be.equal("y")
+        expect(rt3.overlay.borders).to.be.equal(["top", "bottom"])
 
         const rt4 = RangeTool.create({y_range, y_interaction: false})
         expect(rt4.overlay.editable).to.be.true
         expect(rt4.overlay.movable).to.be.equal("none")
         expect(rt4.overlay.resizable).to.be.equal("none")
-        expect(rt4.overlay.borders).to.be.equal("y")
+        expect(rt4.overlay.borders).to.be.equal(["top", "bottom"])
 
         const rt5 = RangeTool.create({x_range, y_range})
         expect(rt5.overlay.editable).to.be.true
@@ -68,7 +68,7 @@ describe("range_tool module", () => {
         plot.add_tools(tool)
         await display(plot)
 
-        expect(tool.overlay.borders).to.be.equal("x")
+        expect(tool.overlay.borders).to.be.equal(["left", "right"])
         expect(tool.overlay.resizable).to.be.equal("x")
 
         tool.y_range = y_range
@@ -76,7 +76,7 @@ describe("range_tool module", () => {
         expect(tool.overlay.resizable).to.be.equal("all")
 
         tool.x_range = null
-        expect(tool.overlay.borders).to.be.equal("y")
+        expect(tool.overlay.borders).to.be.equal(["top", "bottom"])
         expect(tool.overlay.resizable).to.be.equal("y")
       })
     })

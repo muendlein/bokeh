@@ -20,15 +20,22 @@ log = logging.getLogger(__name__)
 # Imports
 #-----------------------------------------------------------------------------
 
+from collections.abc import Sequence, Set as AbstractSet
 from typing import Literal, NotRequired, TypedDict
 
 from . import enums
 from .property.auto import Auto
-from .property.container import Dict, List, Tuple
+from .property.container import (
+    Dict,
+    List,
+    Seq,
+    Set,
+    Tuple,
+)
 from .property.either import Either
 from .property.enum import Enum
 from .property.numeric import NonNegative, Percent
-from .property.primitive import Bool, Int, String
+from .property.primitive import Int, String
 from .property.serialized import NotSerialized
 from .property.string import Regex
 from .property.struct import Optional, Struct
@@ -145,19 +152,20 @@ BorderRadius = (
     )
 )
 
+type EdgeType = Literal["left", "right", "top", "bottom"]
+Edge = Enum("left", "right", "top", "bottom")
+
 type BordersType = (
-    Literal["none", "left", "right", "top", "bottom", "x", "y", "all"] |
-    LRTBType[bool]
+    Literal["none", "all"] |
+    EdgeType |
+    Sequence[EdgeType] |
+    AbstractSet[EdgeType]
 )
 Borders = (
     Either(
-        Enum("none", "left", "right", "top", "bottom", "x", "y", "all"),
-        Struct(
-            left=Optional(Bool()),
-            right=Optional(Bool()),
-            top=Optional(Bool()),
-            bottom=Optional(Bool()),
-        ),
+        Enum("none", "all", "left", "right", "top", "bottom"),
+        Seq(Edge),
+        Set(Edge),
     )
 )
 
