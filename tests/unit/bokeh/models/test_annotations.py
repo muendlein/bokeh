@@ -17,7 +17,10 @@ from datetime import datetime
 from math import inf
 from unittest import mock
 
+import pytest
+
 from bokeh.core.properties import field, value
+from bokeh.core.property_aliases import BordersType
 from bokeh.core.validation import check_integrity, process_validation_issues
 from bokeh.models import (
     Band,
@@ -340,6 +343,7 @@ def test_BoxAnnotation() -> None:
     assert box.min_height == 0
     assert box.max_width == inf
     assert box.max_height == inf
+    assert box.borders == "all"
     assert box.editable is False
     check_line_properties(box, "", "#cccccc", 1, 0.3)
     check_fill_properties(box, "", "#fff9ba", 0.4)
@@ -366,6 +370,7 @@ def test_BoxAnnotation() -> None:
         "max_width",
         "max_height",
         "border_radius",
+        "borders",
         "editable",
         "resizable",
         "movable",
@@ -390,6 +395,34 @@ def test_BoxAnnotation_accepts_datetime() -> None:
     assert convert_datetime_type(obj.right) == 1533600000000.0
     assert convert_datetime_type(obj.top) == 1533600000000.0
     assert convert_datetime_type(obj.bottom) == 1533600000000.0
+
+@pytest.mark.parametrize("borders", [
+    "all",
+    "none",
+    "x",
+    "y",
+    "left",
+    "right",
+    "top",
+    "bottom",
+    {"left": True, "right": True},
+    {"left": True, "top": True, "right": False, "bottom": False},
+])
+def test_BoxAnnotation_borders_valid(borders: BordersType) -> None:
+    box = BoxAnnotation(borders=borders)
+    assert box.borders == borders
+
+@pytest.mark.parametrize("borders", [
+    "both",
+    "invalid",
+    {"center": True},
+    {"left": "yes"},
+    123,
+])
+def test_BoxAnnotation_borders_invalid(borders: object) -> None:
+    box = BoxAnnotation()
+    with pytest.raises(ValueError):
+        setattr(box, "borders", borders)
 
 def test_Band() -> None:
     band = Band()

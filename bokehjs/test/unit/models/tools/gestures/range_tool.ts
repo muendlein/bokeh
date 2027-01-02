@@ -21,31 +21,63 @@ describe("range_tool module", () => {
         expect(rt0.overlay.editable).to.be.true
         expect(rt0.overlay.movable).to.be.equal("none")
         expect(rt0.overlay.resizable).to.be.equal("none")
+        expect(rt0.overlay.borders).to.be.equal("none")
 
         const rt1 = RangeTool.create({x_range})
         expect(rt1.overlay.editable).to.be.true
         expect(rt1.overlay.movable).to.be.equal("x")
         expect(rt1.overlay.resizable).to.be.equal("x")
+        expect(rt1.overlay.borders).to.be.equal("x")
 
         const rt2 = RangeTool.create({x_range, x_interaction: false})
         expect(rt2.overlay.editable).to.be.true
         expect(rt2.overlay.movable).to.be.equal("none")
         expect(rt2.overlay.resizable).to.be.equal("none")
+        expect(rt2.overlay.borders).to.be.equal("x")
 
         const rt3 = RangeTool.create({y_range})
         expect(rt3.overlay.editable).to.be.true
         expect(rt3.overlay.movable).to.be.equal("y")
         expect(rt3.overlay.resizable).to.be.equal("y")
+        expect(rt3.overlay.borders).to.be.equal("y")
 
         const rt4 = RangeTool.create({y_range, y_interaction: false})
         expect(rt4.overlay.editable).to.be.true
         expect(rt4.overlay.movable).to.be.equal("none")
         expect(rt4.overlay.resizable).to.be.equal("none")
+        expect(rt4.overlay.borders).to.be.equal("y")
 
         const rt5 = RangeTool.create({x_range, y_range})
         expect(rt5.overlay.editable).to.be.true
         expect(rt5.overlay.movable).to.be.equal("both")
         expect(rt5.overlay.resizable).to.be.equal("all")
+        expect(rt5.overlay.borders).to.be.equal("all")
+      })
+
+      it("should update overlay borders and constraints when ranges change dynamically", async () => {
+        const x_range = Range1d.create({start: 2, end: 4})
+        const y_range = Range1d.create({start: 2, end: 4})
+        const tool = RangeTool.create({x_range})
+        const plot = XYPlot.create({
+          width: 400,
+          height: 400,
+          min_border: 0,
+          x_range: Range1d.create(source),
+          y_range: Range1d.create(source),
+        })
+        plot.add_tools(tool)
+        await display(plot)
+
+        expect(tool.overlay.borders).to.be.equal("x")
+        expect(tool.overlay.resizable).to.be.equal("x")
+
+        tool.y_range = y_range
+        expect(tool.overlay.borders).to.be.equal("all")
+        expect(tool.overlay.resizable).to.be.equal("all")
+
+        tool.x_range = null
+        expect(tool.overlay.borders).to.be.equal("y")
+        expect(tool.overlay.resizable).to.be.equal("y")
       })
     })
 

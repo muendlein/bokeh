@@ -21,11 +21,11 @@ import {isNumber} from "core/util/types"
 import {clamp} from "core/util/math"
 import {assert} from "core/util/assert"
 import {values} from "core/util/object"
-import {BorderRadius} from "../common/kinds"
+import {BorderRadius, Borders} from "../common/kinds"
 import * as Box from "../common/box_kinds"
 import type {HitTargets} from "../common/box_interaction"
 import {resizable_edges, hittable, move_bbox, screen_limits} from "../common/box_interaction"
-import {round_rect} from "../common/painting"
+import {effective_border_radius, round_rect, round_rect_borders} from "../common/painting"
 import * as resolve from "../common/resolve"
 import {Node} from "../coordinates/node"
 import {Coordinate} from "../coordinates/coordinate"
@@ -364,6 +364,10 @@ export class BoxAnnotationView extends AnnotationView implements Pannable, Pinch
     return resolve.border_radius(this.model.border_radius)
   }
 
+  get borders(): LRTB<boolean> {
+    return resolve.borders(this.model.borders)
+  }
+
   override compute_geometry(): void {
     super.compute_geometry()
 
@@ -413,28 +417,43 @@ export class BoxAnnotationView extends AnnotationView implements Pannable, Pinch
     const hatch = _is_hovered && visuals.hover_hatch.doit ? visuals.hover_hatch : visuals.hatch
     const line = _is_hovered && visuals.hover_line.doit ? visuals.hover_line : visuals.line
 
+    const {bbox, borders} = this
+    const border_radius = effective_border_radius(this.border_radius, borders)
+    const all_borders = borders.left && borders.right && borders.top && borders.bottom
+
     ctx.save()
 
     if (!this.model.inverted) {
       ctx.beginPath()
-      round_rect(ctx, this.bbox, this.border_radius)
+      round_rect(ctx, bbox, border_radius)
 
       fill.apply(ctx)
       hatch.apply(ctx)
-      line.apply(ctx)
+
+      if (all_borders) {
+        line.apply(ctx)
+      } else if (line.doit) {
+        ctx.beginPath()
+        if (round_rect_borders(ctx, bbox, border_radius, borders)) {
+          line.apply(ctx)
+        }
+      }
     } else {
       ctx.beginPath()
       const parent = this.layout ?? this.plot_view.frame
       const {x, y, width, height} = parent.bbox
       ctx.rect(x, y, width, height)
-      round_rect(ctx, this.bbox, this.border_radius)
+      round_rect(ctx, bbox, border_radius)
 
       fill.apply(ctx, "evenodd")
       hatch.apply(ctx, "evenodd")
 
-      ctx.beginPath()
-      round_rect(ctx, this.bbox, this.border_radius)
-      line.apply(ctx)
+      if (line.doit) {
+        ctx.beginPath()
+        if (round_rect_borders(ctx, bbox, border_radius, borders)) {
+          line.apply(ctx)
+        }
+      }
     }
 
     ctx.restore()
@@ -798,6 +817,7 @@ export namespace BoxAnnotation {
     max_height: p.Property<number>
 
     border_radius: p.Property<BorderRadius>
+    borders: p.Property<Borders>
 
     editable: p.Property<boolean>
     resizable: p.Property<Box.Resizable>
@@ -877,6 +897,7 @@ export class BoxAnnotation extends Annotation {
       max_height:   [ Positive(Float), Infinity ],
 
       border_radius: [ BorderRadius, 0 ],
+      borders:      [ Borders, "all" ],
 
       editable:     [ Bool, false ],
       resizable:    [ Box.Resizable, "all" ],
@@ -916,8 +937,8 @@ export class BoxAnnotation extends Annotation {
 
   readonly pan = new Signal<[PanPhase, KeyModifiers], this>(this, "pan")
 
-  update({left, right, top, bottom}: LRTB<number | Coordinate>): void {
-    this.setv({left, right, top, bottom, visible: true})
+  update({left, right, top, bottom, borders}: LRTB<number | Coordinate> & {borders?: Borders}): void {
+    this.setv({left, right, top, bottom, ...(borders !== undefined ? {borders} : {}), visible: true})
   }
 
   clear(): void {

@@ -1,6 +1,7 @@
 import {RegionSelectTool, RegionSelectToolView} from "./region_select_tool"
 import {BoxAnnotation} from "../../annotations/box_annotation"
 import {Coordinate} from "../../coordinates/coordinate"
+import {Node} from "../../coordinates/node"
 import type {Scale} from "../../scales/scale"
 import type {IconLike} from "../../common/kinds"
 import type {FactorLike} from "../../ranges/factor_range"
@@ -22,18 +23,21 @@ export class BoxSelectToolView extends RegionSelectToolView {
     this.connect(pan, ([phase, ev]) => {
       if ((phase == "pan" && this._is_continuous(ev)) || phase == "pan:end") {
         const {left, top, right, bottom} = this.model.overlay
-        if (!(left instanceof Coordinate) && !(top instanceof Coordinate) && !(right instanceof Coordinate) && !(bottom instanceof Coordinate)) {
-          const screen = this._compute_lrtb({left, right, top, bottom})
+        const screen = this._compute_lrtb({left, right, top, bottom})
+        if (screen != null) {
           this._do_select([screen.left, screen.right], [screen.top, screen.bottom], false, this._select_mode(ev))
         }
       }
     })
 
-    const {active} = this.model.properties
+    const {active, dimensions, origin} = this.model.properties
     this.on_change(active, () => {
       if (!this.model.active && !this.model.persistent) {
         this._clear_overlay()
       }
+    })
+    this.on_change([dimensions, origin], () => {
+      this.model.update_overlay()
     })
   }
 
@@ -77,14 +81,34 @@ export class BoxSelectToolView extends RegionSelectToolView {
     }
   }
 
-  protected _compute_lrtb({left, right, top, bottom}: LRTB<number | FactorLike>): LRTB {
+  protected _compute_lrtb({left, right, top, bottom}: LRTB<number | FactorLike | Coordinate>): LRTB | null {
+    const {frame} = this.plot_view
     const lrtb = this._mappers()
-    return {
-      left: lrtb.left.compute(left),
-      right: lrtb.right.compute(right),
-      top: lrtb.top.compute(top),
-      bottom: lrtb.bottom.compute(bottom),
+
+    const compute = (
+      value: number | FactorLike | Coordinate,
+      symbol: "left" | "right" | "top" | "bottom",
+      frame_edge: number,
+      mapper: CoordinateMapper<number | FactorLike>,
+    ): number | null => {
+      if (value instanceof Coordinate) {
+        if (value instanceof Node && value.target == "frame" && value.symbol == symbol) {
+          return frame_edge + value.offset
+        }
+        return null
+      }
+      return mapper.compute(value)
     }
+
+    const sleft = compute(left, "left", frame.bbox.left, lrtb.left)
+    const sright = compute(right, "right", frame.bbox.right, lrtb.right)
+    const stop = compute(top, "top", frame.bbox.top, lrtb.top)
+    const sbottom = compute(bottom, "bottom", frame.bbox.bottom, lrtb.bottom)
+
+    if (sleft == null || sright == null || stop == null || sbottom == null) {
+      return null
+    }
+    return {left: sleft, right: sright, top: stop, bottom: sbottom}
   }
 
   protected _invert_lrtb({left, right, top, bottom}: LRTB): LRTB {
@@ -116,8 +140,14 @@ export class BoxSelectToolView extends RegionSelectToolView {
     const {sx, sy} = ev
     const [sxlim, sylim] = this._compute_limits([sx, sy])
 
-    const [[left, right], [top, bottom]] = [sxlim, sylim]
-    this.model.overlay.update(this._invert_lrtb({left, right, top, bottom}))
+    const {dimensions, nodes} = this.model
+    const lrtb = this._invert_lrtb({left: sxlim[0], right: sxlim[1], top: sylim[0], bottom: sylim[1]})
+    this.model.overlay.update({
+      left:   dimensions == "height" ? nodes.left   : lrtb.left,
+      right:  dimensions == "height" ? nodes.right  : lrtb.right,
+      top:    dimensions == "width"  ? nodes.top    : lrtb.top,
+      bottom: dimensions == "width"  ? nodes.bottom : lrtb.bottom,
+    })
 
     if (this._is_continuous(ev.modifiers)) {
       this._do_select(sxlim, sylim, false, this._select_mode(ev.modifiers))
@@ -226,6 +256,8 @@ export class BoxSelectTool extends RegionSelectTool {
 
   declare overlay: BoxAnnotation
 
+  readonly nodes = Node.frame.freeze()
+
   static {
     this.prototype.default_view = BoxSelectToolView
 
@@ -239,17 +271,20 @@ export class BoxSelectTool extends RegionSelectTool {
 
   override initialize(): void {
     super.initialize()
+    this.update_overlay()
+  }
 
-    const [resizable, movable] = (() => {
+  update_overlay(): void {
+    const [resizable, movable, borders] = (() => {
       switch (this.dimensions) {
-        case "width":  return ["x", "x"] as const
-        case "height": return ["y", "y"] as const
-        case "both":   return ["all", "both"] as const
+        case "width":  return ["x", "x", "x"] as const
+        case "height": return ["y", "y", "y"] as const
+        case "both":   return ["all", "both", "all"] as const
       }
     })()
 
     const symmetric = this.origin == "center"
-    this.overlay.setv({resizable, movable, symmetric})
+    this.overlay.setv({resizable, movable, borders, symmetric})
   }
 
   override tool_name = "Box Select"

@@ -28,7 +28,7 @@ from .property.container import Dict, List, Tuple
 from .property.either import Either
 from .property.enum import Enum
 from .property.numeric import NonNegative, Percent
-from .property.primitive import Int, String
+from .property.primitive import Bool, Int, String
 from .property.serialized import NotSerialized
 from .property.string import Regex
 from .property.struct import Optional, Struct
@@ -43,6 +43,7 @@ __all__ = (
     "AngleUnits",
     "AutoAnchor",
     "BorderRadius",
+    "Borders",
     "CSSClass",
     "CSSVariable",
     "CoordinateUnits",
@@ -140,6 +141,22 @@ BorderRadius = (
             top_right=Optional(Pixels),
             bottom_right=Optional(Pixels),
             bottom_left=Optional(Pixels),
+        ),
+    )
+)
+
+type BordersType = (
+    Literal["none", "left", "right", "top", "bottom", "x", "y", "all"] |
+    LRTBType[bool]
+)
+Borders = (
+    Either(
+        Enum("none", "left", "right", "top", "bottom", "x", "y", "all"),
+        Struct(
+            left=Optional(Bool()),
+            right=Optional(Bool()),
+            top=Optional(Bool()),
+            bottom=Optional(Bool()),
         ),
     )
 )

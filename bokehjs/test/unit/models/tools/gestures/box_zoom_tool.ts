@@ -3,6 +3,7 @@ import {display} from "#framework/layouts"
 
 import type {Tool} from "@bokehjs/models/tools/tool"
 import {Range1d} from "@bokehjs/models/ranges/range1d"
+import {Node} from "@bokehjs/models/coordinates/node"
 import {XYPlot} from "@bokehjs/models/plots/xy_plot"
 import {BoxZoomTool, PanTool, Toolbar} from "@bokehjs/models"
 
@@ -140,8 +141,9 @@ describe("BoxZoomTool", () => {
       box_zoom_view._pan(zoom_event1)
       box_zoom_view._pan_end(zoom_event1)
 
-      const {left, right, top, bottom} = box_zoom_view.model.overlay
+      const {left, right, top, bottom, borders} = box_zoom_view.model.overlay
       expect([left, right, top, bottom]).to.be.equal([200, 400, 100, 500])
+      expect(borders).to.be.equal("all")
     })
 
     it("should show correct zoom overlay with width dimensions", async () => {
@@ -156,8 +158,11 @@ describe("BoxZoomTool", () => {
       box_zoom_view._pan(zoom_event_width_1)
       box_zoom_view._pan_end(zoom_event_width_1)
 
-      const {left, right, top, bottom} = box_zoom_view.model.overlay
-      expect([left, right, top, bottom]).to.be.equal([200, 400, 3, 597])
+      const {left, right, top, bottom, borders} = box_zoom_view.model.overlay
+      expect([left, right]).to.be.equal([200, 400])
+      expect(top).to.be.structurally.equal(Node.frame.top)
+      expect(bottom).to.be.structurally.equal(Node.frame.bottom)
+      expect(borders).to.be.equal("x")
     })
 
     it("should show correct zoom overlay with height dimensions", async () => {
@@ -172,8 +177,32 @@ describe("BoxZoomTool", () => {
       box_zoom_view._pan(zoom_event_height_1)
       box_zoom_view._pan_end(zoom_event_height_1)
 
-      const {left, right, top, bottom} = box_zoom_view.model.overlay
-      expect([left, right, top, bottom]).to.be.equal([3, 572, 100, 500])
+      const {left, right, top, bottom, borders} = box_zoom_view.model.overlay
+      expect(left).to.be.structurally.equal(Node.frame.left)
+      expect(right).to.be.structurally.equal(Node.frame.right)
+      expect([top, bottom]).to.be.equal([100, 500])
+      expect(borders).to.be.equal("y")
+    })
+
+    it("should update overlay borders dynamically with auto dimensions", async () => {
+      const box_zoom = BoxZoomTool.create({dimensions: "auto"})
+      const {plot_view} = await mkplot(box_zoom)
+
+      const box_zoom_view = plot_view.owner.get_one(box_zoom)
+      const mods = {ctrl: false, shift: false, alt: false}
+
+      box_zoom_view._pan_start({type: "pan" as const, sx: 200, sy: 200, dx: 0, dy: 0, modifiers: mods, native: new PointerEvent("pointermove")})
+
+      box_zoom_view._pan({type: "pan" as const, sx: 300, sy: 205, dx: 100, dy: 5, modifiers: mods, native: new PointerEvent("pointermove")})
+      expect(box_zoom_view.model.overlay.borders).to.be.equal("x")
+
+      box_zoom_view._pan({type: "pan" as const, sx: 205, sy: 300, dx: 5, dy: 100, modifiers: mods, native: new PointerEvent("pointermove")})
+      expect(box_zoom_view.model.overlay.borders).to.be.equal("y")
+
+      box_zoom_view._pan({type: "pan" as const, sx: 300, sy: 300, dx: 100, dy: 100, modifiers: mods, native: new PointerEvent("pointermove")})
+      expect(box_zoom_view.model.overlay.borders).to.be.equal("all")
+
+      box_zoom_view._pan_end({type: "pan" as const, sx: 300, sy: 300, dx: 100, dy: 100, modifiers: mods, native: new PointerEvent("pointermove")})
     })
   })
 })

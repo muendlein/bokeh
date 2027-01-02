@@ -20,7 +20,10 @@ from ...core.enums import (
     MovableType as Movable,
     ResizableType as Resizable,
 )
-from ...core.property_aliases import BorderRadiusType as BorderRadius
+from ...core.property_aliases import (
+    BorderRadiusType as BorderRadius,
+    BordersType as Borders,
+)
 from ...core.property_mixins import (
     ScalarAboveFillProps,
     ScalarAboveHatchProps,
@@ -110,6 +113,7 @@ class _BoxAnnotationInit(_AnnotationInit, _AreaVisualsInit, total=False):
     max_width: Positive[float]
     max_height: Positive[float]
     border_radius: BorderRadius
+    borders: Borders
     editable: bool
     resizable: Resizable
     movable: Movable
@@ -154,6 +158,7 @@ class BoxAnnotation(Annotation, AreaVisuals):
     max_width: Positive[float] = ...
     max_height: Positive[float] = ...
     border_radius: BorderRadius = ...
+    borders: Borders = ...
     editable: bool = ...
     resizable: Resizable = ...
     movable: Movable = ...

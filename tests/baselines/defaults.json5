@@ -712,6 +712,7 @@
       value: "+inf",
     },
     border_radius: 0,
+    borders: "all",
     editable: false,
     resizable: "all",
     movable: "both",

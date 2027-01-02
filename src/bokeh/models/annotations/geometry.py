@@ -47,6 +47,7 @@ from ...core.property.required import Required
 from ...core.property.vectorization import field
 from ...core.property_aliases import (
     BorderRadius,
+    Borders,
     CoordinateUnits as CoordinateUnitsProperty,
 )
 from ...core.property_mixins import (
@@ -248,6 +249,14 @@ class BoxAnnotation(Annotation, AreaVisuals):
 
     .. note::
         This property is experimental and may change at any point.
+    """)
+
+    borders = Borders(default="all", help="""
+    Controls which edges of the box have borders drawn.
+
+    Accepts ``"all"``, ``"none"``, ``"x"`` (left and right), ``"y"`` (top and
+    bottom), a single edge name (``"left"``, ``"right"``, ``"top"``,
+    ``"bottom"``), or a mapping of edge names to booleans.
     """)
 
     editable = Bool(default=False, help="""

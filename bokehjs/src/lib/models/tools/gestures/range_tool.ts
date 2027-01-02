@@ -54,8 +54,8 @@ export class RangeToolView extends GestureToolView<XYPlotView> {
       }
     })
 
-    const {active, x_interaction, y_interaction} = this.model.properties
-    this.on_change([active, x_interaction, y_interaction], () => {
+    const {active, x_range, y_range, x_interaction, y_interaction} = this.model.properties
+    this.on_change([active, x_range, y_range, x_interaction, y_interaction], () => {
       this.model.update_constraints()
     })
   }
@@ -282,8 +282,23 @@ export class RangeTool extends GestureTool {
     this.update_constraints()
   }
 
+  protected _overlay_borders(): "all" | "x" | "y" | "none" {
+    const has_x = this.x_range != null
+    const has_y = this.y_range != null
+    if (has_x && has_y) {
+      return "all"
+    } else if (has_x) {
+      return "x"
+    } else if (has_y) {
+      return "y"
+    } else {
+      return "none"
+    }
+  }
+
   update_constraints(): void {
     this.overlay.editable = this.active
+    this.overlay.borders = this._overlay_borders()
 
     const has_x = this.x_range != null && this.x_interaction
     const has_y = this.y_range != null && this.y_interaction
@@ -359,6 +374,7 @@ export class RangeTool extends GestureTool {
       right: has_x ? x_range.end : this.nodes.right,
       top: has_y ? y_range.end : this.nodes.top,
       bottom: has_y ? y_range.start : this.nodes.bottom,
+      borders: this._overlay_borders(),
     })
 
     if (!has_x && !has_y) {

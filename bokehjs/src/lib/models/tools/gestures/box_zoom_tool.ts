@@ -4,6 +4,7 @@ import type {XYPlotView} from "../../plots/xy_plot_canvas"
 import type {EventRole} from "../tool"
 import {GestureTool, GestureToolView} from "./gesture_tool"
 import {BoxAnnotation} from "../../annotations/box_annotation"
+import {Node} from "../../coordinates/node"
 import type {CartesianFrameView} from "../../canvas/cartesian_frame"
 import type {RangeState} from "../../plots/range_manager"
 import {MenuItem} from "../../ui/menus"
@@ -155,9 +156,17 @@ export class BoxZoomToolView extends GestureToolView<XYPlotView> {
 
     const [sxlim, sylim] = this._compute_limits(this._base_point, [ev.sx, ev.sy])
     const dims = this._get_dimensions(this._base_point, [ev.sx, ev.sy])
-    const {line_width} = this.model.overlay
-    const [[left, right], [top, bottom]] = this.model._compute_overlay_limits(sxlim, sylim, dims, line_width)
-    this.model.overlay.update({left, right, top, bottom})
+    const {nodes} = this.model
+    const [left, right] = dims == "height" ? [nodes.left, nodes.right] : sxlim
+    const [top, bottom] = dims == "width" ? [nodes.top, nodes.bottom] : sylim
+    const borders = (() => {
+      switch (dims) {
+        case "width":  return "x"
+        case "height": return "y"
+        case "both":   return "all"
+      }
+    })()
+    this.model.overlay.update({left, right, top, bottom, borders})
   }
 
   override _pan_end(ev: PanEvent): void {
@@ -257,6 +266,8 @@ export interface BoxZoomTool extends BoxZoomTool.Attrs {}
 export class BoxZoomTool extends GestureTool {
   declare properties: BoxZoomTool.Props
   declare __view_type__: BoxZoomToolView
+
+  readonly nodes = Node.frame.freeze()
 
   override coordinate_error(mapping: PlotMapping): string | null {
     return require_separable_coordinates(this, mapping)

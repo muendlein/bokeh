@@ -427,4 +427,65 @@ describe("BoxAnnotation annotation", () => {
 
     await display(p)
   })
+
+  it("should support selective borders (borders property)", async () => {
+    function plot(title: string, attrs: Partial<BoxAnnotation.Attrs>) {
+      const box = BoxAnnotation.create({
+        left: 1, right: 5, top: 5, bottom: 1,
+        line_color: "red", line_alpha: 1.0, line_width: 3,
+        fill_color: "blue", fill_alpha: 0.3,
+        ...attrs,
+      })
+      return fig([150, 150], {
+        title,
+        renderers: [box],
+        x_range: [0, 6], y_range: [0, 6],
+      })
+    }
+
+    const plots = [[
+      plot("borders='all'", {borders: "all"}),
+      plot("borders='none'", {borders: "none", border_radius: 15}),
+      plot("borders='x'", {borders: "x", left: 2, right: 4, top: Node.frame.top, bottom: Node.frame.bottom}),
+      plot("borders='y'", {borders: "y", left: Node.frame.left, right: Node.frame.right, bottom: 2, top: 4}),
+    ], [
+      plot("borders='left'", {borders: "left"}),
+      plot("left+top (rounded)", {borders: {left: true, top: true}, border_radius: 15}),
+      plot("left+top+right (rounded)", {borders: {left: true, top: true, right: true}, border_radius: 15}),
+      plot("borders='x' (inverted)", {borders: "x", left: 2, right: 4, top: Node.frame.top, bottom: Node.frame.bottom, inverted: true}),
+    ]]
+
+    const gp = gridplot(plots, {toolbar_location: null})
+    await display(gp)
+  })
+
+  it("should support selective borders with canvas and svg backends", async () => {
+    function make_plot(output_backend: OutputBackend) {
+      const p = fig([200, 200], {
+        x_range: [0, 10], y_range: [0, 10],
+        output_backend, title: output_backend,
+      })
+
+      const span_box = BoxAnnotation.create({
+        left: 1, right: 4,
+        borders: "x",
+        line_color: "red", line_alpha: 1.0, line_width: 3, line_dash: [4, 4],
+        fill_color: "blue", fill_alpha: 0.25,
+      })
+      p.add_layout(span_box)
+
+      const corner_box = BoxAnnotation.create({
+        left: 5.5, right: 9, bottom: 2, top: 8,
+        borders: {left: true, top: true},
+        border_radius: 15,
+        line_color: "green", line_alpha: 1.0, line_width: 3,
+        fill_color: "orange", fill_alpha: 0.4,
+      })
+      p.add_layout(corner_box)
+
+      return p
+    }
+
+    await display(row([make_plot("canvas"), make_plot("svg")]))
+  })
 })

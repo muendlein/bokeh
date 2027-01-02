@@ -270,4 +270,26 @@ describe("BoxAnnotation", () => {
       expect(cursors).to.be.equal(["move", "move", "default", "move", "move", "move", "move"])
     })
   })
+
+  describe("borders", () => {
+    it("should resolve shorthand and struct values", async () => {
+      const box = BoxAnnotation.create({left: 0.2, right: 0.8, bottom: 0.2, top: 0.8})
+      const plot_view = await mkplot(box)
+      const box_view = plot_view.owner.get_one(box)
+
+      expect(box_view.borders).to.be.equal({left: true, right: true, top: true, bottom: true})
+
+      box.borders = "x"
+      expect(box_view.borders).to.be.equal({left: true, right: true, top: false, bottom: false})
+
+      box.borders = "y"
+      expect(box_view.borders).to.be.equal({left: false, right: false, top: true, bottom: true})
+
+      box.borders = "none"
+      expect(box_view.borders).to.be.equal({left: false, right: false, top: false, bottom: false})
+
+      box.borders = {left: true, top: true}
+      expect(box_view.borders).to.be.equal({left: true, right: false, top: true, bottom: false})
+    })
+  })
 })

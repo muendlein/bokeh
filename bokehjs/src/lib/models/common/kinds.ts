@@ -1,9 +1,10 @@
 import type {Kind, Constructor, Infer} from "core/kinds"
 import {
-  List,
   Auto,
+  Bool,
   Enum,
   Int,
+  List,
   Mapping,
   NonNegative,
   Opt,
@@ -67,6 +68,14 @@ export const BorderRadius = (
   )
 )
 export type BorderRadius = Infer<typeof BorderRadius>
+
+export const Borders = (
+  Or(
+    Enum("none", "left", "right", "top", "bottom", "x", "y", "all"),
+    LRTB(Bool),
+  )
+)
+export type Borders = Infer<typeof Borders>
 
 export const Index = NonNegative(Int)
 export type Index = Infer<typeof Index>

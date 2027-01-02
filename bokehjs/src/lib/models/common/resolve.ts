@@ -1,4 +1,5 @@
-import type {Anchor, AutoAnchor, TextAnchor, HAnchor, VAnchor, BorderRadius, Padding, IconLike} from "./kinds"
+import type {Anchor, AutoAnchor, TextAnchor, HAnchor, VAnchor, BorderRadius, Borders, Padding, IconLike} from "./kinds"
+import {resizable_edges} from "./box_interaction"
 import type {TextAlign, TextBaseline, HAlign, VAlign} from "core/enums"
 import {ToolIcon} from "core/enums"
 import {isString, isNumber, isPlainObject} from "core/util/types"
@@ -125,6 +126,20 @@ export function border_radius(border_radius: BorderRadius): Corners<number> {
   } else {
     const [top_left=0, top_right=0, bottom_right=0, bottom_left=0] = border_radius
     return {top_left, top_right, bottom_right, bottom_left}
+  }
+}
+
+export function borders(borders: Borders): LRTB<boolean> {
+  if (isString(borders)) {
+    const {left, right, top, bottom} = resizable_edges(borders)
+    return {left, right, top, bottom}
+  } else {
+    return {
+      left: borders.left ?? false,
+      right: borders.right ?? false,
+      top: borders.top ?? false,
+      bottom: borders.bottom ?? false,
+    }
   }
 }
 
