@@ -5,6 +5,7 @@
 # The full license is in the file LICENSE.txt, distributed with this software.
 #-----------------------------------------------------------------------------
 
+from collections.abc import Sequence, Set as AbstractSet
 from typing import Literal, NotRequired, TypedDict
 
 from .._types import NonNegative
@@ -78,6 +79,17 @@ class TextAnchor(Property[TextAnchorType]): ...
 
 type BorderRadiusType = PixelsType | tuple[PixelsType, PixelsType, PixelsType, PixelsType] | Corners[PixelsType]
 class BorderRadius(Property[BorderRadiusType]): ...
+
+type EdgeType = Literal["left", "right", "top", "bottom"]
+class Edge(Property[EdgeType]): ...
+
+type BordersType = (
+    Literal["none", "all"] |
+    EdgeType |
+    Sequence[EdgeType] |
+    AbstractSet[EdgeType]
+)
+class Borders(Property[BordersType]): ...
 
 type PaddingType = (
     PixelsType |
